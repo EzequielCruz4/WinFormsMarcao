@@ -1,19 +1,21 @@
 using System;
 using System.Windows.Forms;
-using WinFormsApp1.bd_; // para acessar db_conf
+using WinFormsApp1.bd_;
+using WinFormsApp1.Models;
 
 namespace WinFormsApp1
 {
     public partial class Form1 : Form
     {
-        db_conf db = new db_conf();
+        private readonly UsuarioDAO usuarioDAO;
 
         public Form1()
         {
             InitializeComponent();
+            usuarioDAO = new UsuarioDAO();
         }
 
-        // BOT√O SALVAR
+        // BOT√ÉO SALVAR
         private void bsalvar_Click(object sender, EventArgs e)
         {
             string nome = textBox1.Text;
@@ -25,13 +27,21 @@ namespace WinFormsApp1
                 return;
             }
 
-            string query = $"INSERT INTO usuario (nome, endereco) VALUES ('{nome}', '{endereco}')";
+            // Cria um objeto Usuario com os dados da tela
+            Usuario usuario = new Usuario
+            {
+                Nome = nome,
+                Endereco = endereco
+            };
 
-            db.ExecutarComando(query);
+            // Usa o DAO para inserir no banco
+            usuarioDAO.Inserir(usuario);
+
+            // Atualiza a tabela
             CarregarTabela();
         }
 
-        // BOT√O ENVIAR (opcional ó exemplo)
+        // BOT√ÉO ENVIAR
         private void button1_Click(object sender, EventArgs e)
         {
             CarregarTabela();
@@ -39,13 +49,11 @@ namespace WinFormsApp1
 
         private void CarregarTabela()
         {
-            string query = "SELECT * FROM usuario";
-            dgNomes.DataSource = db.ExecutarConsulta(query);
+            dgNomes.DataSource = usuarioDAO.Listar();
         }
 
         private void label3_Click(object sender, EventArgs e)
         {
-
         }
     }
 }
